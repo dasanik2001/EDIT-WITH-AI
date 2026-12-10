@@ -15,13 +15,18 @@ export const STAGE_BOX: React.CSSProperties = {
 };
 
 export interface TopBarProps {
-  activeStage: number; // 0..5
+  activeStage: number; // index into stages
+  stages?: string[];
 }
 
-const STAGES = ["User", "LB", "Base62", "DB", "Cache", "302"];
+const DEFAULT_STAGES = ["User", "LB", "Base62", "DB", "Cache", "302"];
 
 /** Compact top system-architecture breadcrumb staying clear of Reels top UI. */
-export const TopStageBar: React.FC<TopBarProps> = ({ activeStage }) => {
+export const TopStageBar: React.FC<TopBarProps> = ({
+  activeStage,
+  stages = DEFAULT_STAGES,
+}) => {
+  const STAGES = stages;
   return (
     <div
       style={{

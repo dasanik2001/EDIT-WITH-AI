@@ -1,0 +1,133 @@
+{
+  "title": "URL Shortener (System Design)",
+  "format": "9x16",
+  "fps": 30,
+  "audio": "audio/url-shortener-reel.mp3",
+  "captions": { "file": "audio/words_tight.json", "variant": "highlight", "combineMs": 650 },
+  "progress": { "stages": ["User", "LB", "Base62", "DB", "Cache", "302"] },
+  "transition": "slide-left",
+  "transitionFrames": 10,
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "title",
+      "startMs": 0,
+      "stage": 0,
+      "kicker": "sho.rt/1L9zO9P",
+      "lines": ["7 chars.", "Billions of clicks."],
+      "highlight": "Billions"
+    },
+    {
+      "id": "write-path",
+      "type": "flow",
+      "atWords": "A user pastes",
+      "stage": 1,
+      "heading": "The write path",
+      "nodes": [
+        { "title": "User", "subtitle": "pastes a 120-char URL" },
+        { "title": "Load Balancer", "subtitle": "spreads traffic evenly" },
+        { "title": "Stateless App Servers", "subtitle": "no single machine stalls" }
+      ],
+      "edges": ["POST /shorten", "round robin"]
+    },
+    {
+      "id": "base62",
+      "type": "list",
+      "atWords": "Now the server",
+      "stage": 2,
+      "heading": "62 symbols",
+      "items": ["0-9 → 10", "a-z → 26", "A-Z → 26"]
+    },
+    {
+      "id": "base62-power",
+      "type": "stat",
+      "atWords": "62 to the 7th",
+      "stage": 2,
+      "kicker": "62^7",
+      "value": 3.52,
+      "unit": "T",
+      "label": "unique 7-char links"
+    },
+    {
+      "id": "md5-trap",
+      "type": "code",
+      "atWords": "Hashing with MD5",
+      "stage": 2,
+      "title": "shorten.py",
+      "framesPerLine": 14,
+      "lines": [
+        "code = md5(url).hexdigest()[:7]",
+        "db.insert(code, url)",
+        { "text": "ERR: KEY_EXISTS (collision)", "kind": "accent" },
+        { "text": "retry → extra DB read on every write", "kind": "accent" }
+      ]
+    },
+    {
+      "id": "counter",
+      "type": "flow",
+      "atWords": "Instead",
+      "stage": 2,
+      "heading": "Counter + Base62",
+      "nodes": [
+        { "title": "Counter Service", "subtitle": "next id: 100,000,000,001" },
+        { "title": "Base62 encode", "subtitle": "integer → 7 chars" },
+        { "title": "sho.rt/1L9zO9P", "subtitle": "zero collisions, zero retries", "accent": "teal" }
+      ]
+    },
+    {
+      "id": "db-cache",
+      "type": "flow",
+      "atWords": "That mapping",
+      "stage": 3,
+      "heading": "Save + warm cache",
+      "nodes": [
+        { "title": "App Server", "subtitle": "1L9zO9P → long URL" },
+        { "title": "Database", "subtitle": "Postgres / DynamoDB (indexed)" },
+        { "title": "Redis Cache", "subtitle": "warmed on write", "accent": "teal" }
+      ]
+    },
+    {
+      "id": "read-ratio",
+      "type": "bars",
+      "atWords": "That cache is critical",
+      "stage": 4,
+      "heading": "Reads vs writes",
+      "items": [
+        { "label": "Reads (clicks)", "value": 100, "unit": "x", "series": "primary" },
+        { "label": "Writes (new links)", "value": 1, "unit": "x", "series": "secondary" }
+      ]
+    },
+    {
+      "id": "read-path",
+      "type": "flow",
+      "atWords": "When a user clicks",
+      "stage": 4,
+      "heading": "The read path",
+      "nodes": [
+        { "title": "User clicks", "subtitle": "GET /1L9zO9P" },
+        { "title": "LB → App Server", "subtitle": "checks Redis first" },
+        { "title": "Redis hit", "subtitle": "< 1 ms, no DB", "accent": "teal" },
+        { "title": "Miss → Database", "subtitle": "query, then refill Redis" }
+      ]
+    },
+    {
+      "id": "redirect",
+      "type": "compare",
+      "atWords": "One last trap",
+      "stage": 5,
+      "heading": "301 or 302?",
+      "left": { "title": "HTTP 301", "subtitle": "browser caches forever · analytics = 0", "accent": "error" },
+      "right": { "title": "HTTP 302", "subtitle": "every click hits the LB · metrics logged" },
+      "winner": "right"
+    },
+    {
+      "id": "summary",
+      "type": "list",
+      "atWords": "User to load balancer",
+      "stage": 5,
+      "numbered": true,
+      "heading": "The full loop",
+      "items": ["User → Load Balancer", "Base62 → Database", "Redis for reads", "302 for metrics"]
+    }
+  ]
+}

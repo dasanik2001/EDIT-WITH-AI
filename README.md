@@ -41,7 +41,33 @@ python tools/tighten.py videos/my-topic/audio
 npm run check
 npm run studio
 
+# Render a reel from scene JSON (no new TSX per video) — see docs below
+python tools/build_props.py videos/url-shortener-reel/scenes.json --render
+
 # Render 3D scene stills or MP4
 node videos/flight-card-payments/engine/render.mjs stills 1.5,19.2 videos/flight-card-payments/stills
 node videos/flight-card-payments/engine/render.mjs video out.mp4 30
 ```
+
+
+## Data-driven reels (`DataReel`)
+
+A reel is one `videos/<slug>/scenes.json` file; the `DataReel` composition renders it with the brand components, sized and timed from the JSON (`calculateMetadata`). Types live in `src/scenes/schema.ts`; `videos/url-shortener-reel/scenes.json` rebuilds the hand-written URL shortener reel this way, and `src/scenes/examples/brand-starter-16x9.json` is a silent 16:9 example.
+
+```jsonc
+{
+  "format": "9x16",                       // 9x16 | 16x9 | 1x1
+  "audio": "audio/my-topic.mp3",          // inside public/, optional
+  "captions": { "file": "audio/words_tight.json", "variant": "highlight" },
+  "progress": { "stages": ["Write", "Read", "Redirect"] },   // optional top bar
+  "transition": "slide-left",             // none | fade | slide-left | slide-up | wipe
+  "scenes": [
+    { "type": "title", "durationSec": 2.5, "lines": ["7 chars.", "Billions of clicks."], "highlight": "Billions" },
+    { "type": "flow", "atWords": "A user pastes", "stage": 0, "nodes": [{ "title": "User" }, { "title": "Load Balancer" }] }
+  ]
+}
+```
+
+- **Scene types:** `title` (BigWordScreen), `code` (CodeWindow), `bars` (MetricBars), `flow` (nodes + packet connectors), `compare` (A vs B with a winner), `stat` (count-up number), `list` (step-by-step items).
+- **Timing:** each scene takes `durationSec`, or an anchor: `startMs`, or `atWords` — a phrase from the voiceover, matched in the caption words, so scenes cut on the spoken word. Anchored scenes run to the next scene's start; the reel ends 0.75 s after the last word unless `endMs` is set. Transitions are centred on each cut so anchors stay in sync.
+- **Render:** `python tools/build_props.py <scenes.json>` inlines the caption words, checks the audio exists, writes `renders/props.json` (`{"spec": ...}`) and prints the `remotion render ... DataReel` command; add `--render` to run it. In Studio, `DataReel` previews the URL shortener spec.
