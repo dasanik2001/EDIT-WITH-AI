@@ -34,7 +34,7 @@ if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
 
 # 2. Python audio/TTS/Whisper packages
 Say 'Installing Python TTS & transcription packages...'
-python -m pip install --upgrade elevenlabs edge-tts python-dotenv mutagen openai-whisper
+python -m pip install --upgrade elevenlabs edge-tts python-dotenv mutagen openai-whisper anthropic
 
 # 3. Remotion dependencies + headless browser
 Push-Location $ROOT
@@ -79,6 +79,10 @@ if (-not (Test-Path $envPath)) {
     $elKey = Read-Host 'Enter ElevenLabs API key (or press Enter to skip and use free edge-tts)'
     if ($elKey) {
       (Get-Content $envPath) -replace '^ELEVENLABS_API_KEY=.*', "ELEVENLABS_API_KEY=$elKey" | Set-Content $envPath
+    }
+    $anKey = Read-Host 'Enter Anthropic API key for the idea-to-reel planner (or press Enter to skip and use `ant auth login`)'
+    if ($anKey) {
+      (Get-Content $envPath) -replace '^ANTHROPIC_API_KEY=.*', "ANTHROPIC_API_KEY=$anKey" | Set-Content $envPath
     }
   }
 }

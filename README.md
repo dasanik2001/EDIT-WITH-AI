@@ -3,6 +3,7 @@
 Create scripted YouTube videos and 9:16 Reels with AI voiceovers (**ElevenLabs** or free **`edge-tts`**), word-level caption sync, **Remotion** motion graphics, and **Three.js 3D animations** (`claude-animation-skills`).
 
 ## Features
+- **Idea → Reel Plan (`tools/plan_reel.py`):** One-line idea in; Claude (`claude-opus-5-5`) writes the script, beats, a style pick and one render spec per beat for the quick animation skills (`/dan-koe`, `/graph`, `/map-route`, …). Every spec is checked with that skill's own `build.py` rules before it is written, and failures go back to Claude to fix.
 - **Voice & Captions (`tools/`):**
   - `voiceover.py`: Generate MP3 narration + word-level `words.json` + `captions.srt` via ElevenLabs (`/with-timestamps`) or unlimited free `edge-tts`.
   - `tighten.py`: Trim overly long pauses while remapping exact word timestamps and normalizing to `-14 LUFS` via FFmpeg.
@@ -29,6 +30,11 @@ During setup, `setup.ps1`:
 ```powershell
 # Scaffold a new video folder
 python tools/new_video.py my-topic
+
+# Plan a reel from an idea -> videos/<slug>/{plan.json, script.txt, beats.md, scenes/*.json}
+python tools/plan_reel.py "why do cats always land on their feet"
+python tools/plan_reel.py "0 to 10K subs in 6 months: 120, 400, 1.1K, 2.5K, 6K, 10K" --style graph
+python tools/plan_reel.py --from-plan videos/my-topic/plan.json --render   # re-check edits, render every scene
 
 # Generate AI voiceover (free edge-tts or ElevenLabs)
 python tools/voiceover.py --provider edge --script videos/my-topic/script.txt --out videos/my-topic/audio/voice.mp3 --normalize
