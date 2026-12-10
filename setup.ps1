@@ -34,7 +34,7 @@ if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
 
 # 2. Python audio/TTS/Whisper packages
 Say 'Installing Python TTS & transcription packages...'
-python -m pip install --upgrade elevenlabs edge-tts python-dotenv mutagen openai-whisper
+python -m pip install --upgrade elevenlabs edge-tts python-dotenv mutagen openai-whisper anthropic
 
 # 3. Remotion dependencies + headless browser
 Push-Location $ROOT

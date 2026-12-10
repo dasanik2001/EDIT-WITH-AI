@@ -33,3 +33,7 @@ __pycache__/
 out/
 dist/
 *.log
+
+# tools/reel.py working files
+videos/*/.reel-cache.json
+videos/*/clips/.work/

@@ -24,6 +24,21 @@ During setup, `setup.ps1`:
 2. Creates a local `.env` from `.env.example` (gitignored) and optionally saves your `ELEVENLABS_API_KEY`.
 3. Prompts once for your local **`brand/about_me/`** creator context (`who_i_am.md`, `how_you_work.md`, `voice.md`, `competitors.md`), kept gitignored so personal details never leak to Git.
 
+## Idea to Reel in One Command
+
+```powershell
+# Inside Claude Code: Claude writes the plan, then runs the pipeline
+/reel why does a 7-character link never collide?
+
+# Or from a terminal: plan with the Claude API (ant auth login, or ANTHROPIC_API_KEY in .env), then build
+python tools/reel.py "why does a 7-character link never collide?"
+
+# Re-run after editing videos/<slug>/plan.json (only the changed steps run again)
+python tools/reel.py videos/<slug>/plan.json
+```
+
+`tools/reel.py` chains: plan (`tools/plan.py`) → `voiceover.py` → `tighten.py` → animation-skill clips (`animation-skills/skills/<skill>/build.py`) → Remotion `PlanReel` composition → contact sheet with the Instagram safe area + timing checks. Output: `videos/<slug>/renders/<slug>.mp4`, `<slug>.sheet.jpg` and `check.json`. The plan format is documented in `tools/reel_plan.py` and `.claude/skills/reel/SKILL.md`.
+
 ## Quick Commands
 
 ```powershell
